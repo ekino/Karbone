@@ -180,5 +180,5 @@ public data class Webhook(
 /** Response to an accepted asynchronous render request. */
 public data class AsyncRenderAccepted(
   /** Optional acknowledgement message returned by Carbone. */
-  val message: String?
+  val message: String?,
 )

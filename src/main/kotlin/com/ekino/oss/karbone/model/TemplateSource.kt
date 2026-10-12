@@ -63,7 +63,7 @@ public sealed interface TemplateSource {
   /** A template already stored on Carbone, referenced by id. */
   public data class Remote(
     /** Legacy SHA-256, versioned template id, or version id: Carbone accepts all three. */
-    val id: TemplateId
+    val id: TemplateId,
   ) : TemplateSource
 
   /** Factory functions for each [TemplateSource] variant. */

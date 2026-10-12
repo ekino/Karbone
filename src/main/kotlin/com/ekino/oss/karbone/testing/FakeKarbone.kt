@@ -240,7 +240,7 @@ public class FakeKarbone(
               tags = patch.tags ?: stored.options.tags,
               expireAt = patch.expireAt ?: stored.options.expireAt,
               deployedAt = patch.deployedAt ?: stored.options.deployedAt,
-            )
+            ),
         )
       store[id] = updated
       return updated.info()

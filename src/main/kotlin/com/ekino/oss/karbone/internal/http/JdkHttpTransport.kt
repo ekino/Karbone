@@ -113,7 +113,7 @@ internal object MultipartWriter {
     val file = body.file
     text("--$boundary$CRLF")
     text(
-      "Content-Disposition: form-data; name=\"${file.fieldName}\"; filename=\"${file.fileName.replace("\"", "")}\"$CRLF"
+      "Content-Disposition: form-data; name=\"${file.fieldName}\"; filename=\"${file.fileName.replace("\"", "")}\"$CRLF",
     )
     text("Content-Type: ${file.contentType}$CRLF$CRLF")
     out.write(file.content)

@@ -28,82 +28,85 @@ import org.testcontainers.containers.wait.strategy.Wait
  * iperia-back runs it.
  */
 class CarboneAuthContainerSpec :
-  ShouldSpec({
-    val dockerAvailable = runCatching {
-      DockerClientFactory.instance().isDockerAvailable
-    }
-      .getOrDefault(false)
-    val publicKey = resource("/auth/carbone-test.pub").replace("\n", "\\n")
-    val token = resource("/auth/carbone-test.jwt").trim()
-
-    val container =
-      GenericContainer(CarboneContainerSpec.IMAGE)
-        .withExposedPorts(CarboneContainerSpec.PORT)
-        .withEnv("CARBONE_AUTHENTICATION", "true")
-        .withEnv("CARBONE_AUTHENTICATION_PUBLIC_KEY", publicKey)
-        .waitingFor(Wait.forHttp("/status").forPort(CarboneContainerSpec.PORT).forStatusCode(200))
-        .withStartupTimeout(Duration.ofMinutes(3))
-
-    lateinit var baseUrl: String
-    val template =
-      TemplateSource.stream("invoice.docx") {
-        CarboneAuthContainerSpec::class.java.getResourceAsStream("/templates/invoice.docx")!!
+  ShouldSpec(
+    {
+      val dockerAvailable = runCatching {
+        DockerClientFactory.instance().isDockerAvailable
       }
-    val data =
-      RenderData.of(
-        buildJsonObject {
-          put("number", "F-1")
-          putJsonObject("customer") { put("name", "ACME") }
-          put("total", 10)
-          put("status", "PAID")
+        .getOrDefault(false)
+      val publicKey = resource("/auth/carbone-test.pub").replace("\n", "\\n")
+      val token = resource("/auth/carbone-test.jwt").trim()
+
+      val container =
+        GenericContainer(CarboneContainerSpec.IMAGE)
+          .withExposedPorts(CarboneContainerSpec.PORT)
+          .withEnv("CARBONE_AUTHENTICATION", "true")
+          .withEnv("CARBONE_AUTHENTICATION_PUBLIC_KEY", publicKey)
+          .waitingFor(Wait.forHttp("/status").forPort(CarboneContainerSpec.PORT).forStatusCode(200))
+          .withStartupTimeout(Duration.ofMinutes(3))
+
+      lateinit var baseUrl: String
+      val template =
+        TemplateSource.stream("invoice.docx") {
+          CarboneAuthContainerSpec::class.java.getResourceAsStream("/templates/invoice.docx")!!
         }
-      )
+      val data =
+        RenderData.of(
+          buildJsonObject {
+            put("number", "F-1")
+            putJsonObject("customer") { put("name", "ACME") }
+            put("total", 10)
+            put("status", "PAID")
+          },
+        )
 
-    beforeSpec {
-      if (dockerAvailable) {
-        container.start()
-        baseUrl = "http://${container.host}:${container.getMappedPort(CarboneContainerSpec.PORT)}"
+      beforeSpec {
+        if (dockerAvailable) {
+          container.start()
+          baseUrl = "http://${container.host}:${container.getMappedPort(CarboneContainerSpec.PORT)}"
+        }
       }
-    }
-    afterSpec { if (dockerAvailable) container.stop() }
+      afterSpec { if (dockerAvailable) container.stop() }
 
-    context("carbone-ee container with authentication").config(enabled = dockerAvailable) {
-      should("answer /status without a token") {
-        val status = either { Karbone.onPremise(baseUrl).status() }
-        status.shouldBeInstanceOf<Either.Right<*>>()
-      }
+      context("carbone-ee container with authentication").config(enabled = dockerAvailable) {
+        should("answer /status without a token") {
+          val status = either { Karbone.onPremise(baseUrl).status() }
+          status.shouldBeInstanceOf<Either.Right<*>>()
+        }
 
-      should("reject a render without a token as Unauthorized, keeping the server message") {
-        val result = either { Karbone.onPremise(baseUrl).renders.render(template, data) }
-        val error =
+        should("reject a render without a token as Unauthorized, keeping the server message") {
+          val result = either { Karbone.onPremise(baseUrl).renders.render(template, data) }
+          val error =
+            result
+              .shouldBeInstanceOf<Either.Left<KarboneError>>()
+              .value
+              .shouldBeInstanceOf<KarboneError.Unauthorized>()
+          error.status shouldBe 401
+        }
+
+        should("reject a forged token as Unauthorized") {
+          val result = either {
+            Karbone.onPremise(baseUrl, token = "not-a-jwt").renders.render(template, data)
+          }
           result
             .shouldBeInstanceOf<Either.Left<KarboneError>>()
             .value
             .shouldBeInstanceOf<KarboneError.Unauthorized>()
-        error.status shouldBe 401
-      }
-
-      should("reject a forged token as Unauthorized") {
-        val result = either {
-          Karbone.onPremise(baseUrl, token = "not-a-jwt").renders.render(template, data)
         }
-        result
-          .shouldBeInstanceOf<Either.Left<KarboneError>>()
-          .value
-          .shouldBeInstanceOf<KarboneError.Unauthorized>()
-      }
 
-      should("upload and render with a valid JWT") {
-        val karbone = Karbone.onPremise(baseUrl, token = token)
-        val doc = either {
-          karbone.renders.render(template, data, RenderOptions.pdf(PdfVersion.PDF_A_3))
+        should("upload and render with a valid JWT") {
+          val karbone = Karbone.onPremise(baseUrl, token = token)
+          val doc = either {
+            karbone.renders.render(template, data, RenderOptions.pdf(PdfVersion.PDF_A_3))
+          }
+          val pdf = doc.fold({ throw AssertionError("render failed: ${it.describe()}") }, { it })
+          pdf.content.copyOf(5).toString(Charsets.ISO_8859_1) shouldStartWith "%PDF-"
+          either { karbone.templates.delete(template.sha256()) }
+            .shouldBeInstanceOf<Either.Right<*>>()
         }
-        val pdf = doc.fold({ throw AssertionError("render failed: ${it.describe()}") }, { it })
-        pdf.content.copyOf(5).toString(Charsets.ISO_8859_1) shouldStartWith "%PDF-"
-        either { karbone.templates.delete(template.sha256()) }.shouldBeInstanceOf<Either.Right<*>>()
       }
-    }
-  })
+    },
+  )
 
 private fun resource(path: String): String =
   CarboneAuthContainerSpec::class.java.getResourceAsStream(path)?.use {

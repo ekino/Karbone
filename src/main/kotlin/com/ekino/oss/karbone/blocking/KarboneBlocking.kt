@@ -198,5 +198,5 @@ public class RendersBlocking internal constructor(private val karbone: KarboneCl
 }
 
 private inline fun <T> call(
-  crossinline block: suspend arrow.core.raise.Raise<KarboneError>.() -> T
+  crossinline block: suspend arrow.core.raise.Raise<KarboneError>.() -> T,
 ): T = runBlocking { either { block() } }.fold({ throw KarboneException(it) }, { it })

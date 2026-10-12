@@ -57,7 +57,7 @@ internal class DefaultTemplates(private val calls: Calls) : Templates {
             calls.json.encodeToString(
               JsonArray.serializer(),
               JsonArray(options.tags.map(::JsonPrimitive)),
-            )
+            ),
         )
       options.expireAt?.let { add("expireAt" to it.epochSecond.toString()) }
       options.deployedAt?.let { add("deployedAt" to it.epochSecond.toString()) }
@@ -79,7 +79,7 @@ internal class DefaultTemplates(private val calls: Calls) : Templates {
           HttpMethod.POST,
           calls.url("/template"),
           body = HttpBody.Multipart(fields, file),
-        )
+        ),
       )
     val uploaded = Responses.data<UploadDto>(response, calls.json)
     return ensureNotNull(uploaded.toModel()) {
@@ -207,7 +207,7 @@ internal class DefaultTemplates(private val calls: Calls) : Templates {
       .forEach { (field, value) ->
         ensure(value == null || value.length <= UploadOptions.MAX_TEXT_LENGTH) {
           KarboneError.InvalidRequest(
-            "$field must be at most ${UploadOptions.MAX_TEXT_LENGTH} characters"
+            "$field must be at most ${UploadOptions.MAX_TEXT_LENGTH} characters",
           )
         }
       }
