@@ -20,7 +20,7 @@ Karbone aims to replace the official [carbone-sdk-java](https://github.com/carbo
 
 ```kotlin
 dependencies {
-    implementation("com.ekino.oss:karbone:0.2.0")
+    implementation("com.ekino.oss:karbone:0.2.1")
 }
 ```
 
