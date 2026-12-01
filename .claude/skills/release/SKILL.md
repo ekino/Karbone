@@ -54,12 +54,12 @@ Show both to the user and apply their edits. Step done when the user approves th
 
 Read each file and replace the version actually present (it may lag behind `OLD_VERSION`):
 
-| File                 | Change                                                     |
-| -------------------- | ---------------------------------------------------------- |
-| `README.md`          | `com.ekino.oss:karbone:{OLD}` → `{NEW_VERSION}`            |
-| `docs/quickstart.qd` | `com.ekino.oss:karbone:{OLD}` → `{NEW_VERSION}`            |
-| `docs/_version.qd`   | `.var {karboneversion} {NEW_VERSION}`                      |
-| `gradle.properties`  | `localVersion={NEXT_SNAPSHOT}`                             |
+| File                 | Change                                          |
+| -------------------- | ----------------------------------------------- |
+| `README.md`          | `com.ekino.oss:karbone:{OLD}` → `{NEW_VERSION}` |
+| `docs/quickstart.qd` | `com.ekino.oss:karbone:{OLD}` → `{NEW_VERSION}` |
+| `docs/_version.qd`   | `.var {karboneversion} {NEW_VERSION}`           |
+| `gradle.properties`  | `localVersion={NEXT_SNAPSHOT}`                  |
 
 Then `grep -rnF "{OLD_VERSION}"` over the repo (excluding `build/`, `.gradle/`, `.git/`, `ClaudeContexts/`, `quarkdown-output/`,
 `release-notes/`, `CHANGELOG.md`, `gradle/libs.versions.toml`) and report any remaining hit to the user rather than editing it blindly.
