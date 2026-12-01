@@ -102,7 +102,7 @@ public sealed interface KarboneError {
   /** A request rejected client-side before any call. */
   public data class InvalidRequest(
     /** Why the request was rejected. */
-    val reason: String
+    val reason: String,
   ) : KarboneError {
     override fun describe(): String = "Invalid request: $reason"
   }
@@ -110,7 +110,7 @@ public sealed interface KarboneError {
   /** Connection, timeout or I/O failure. */
   public data class Transport(
     /** The underlying `IOException` or similar, kept as [KarboneException]'s cause. */
-    val cause: Throwable
+    val cause: Throwable,
   ) : KarboneError {
     override fun describe(): String =
       "Transport failure: ${cause.message ?: cause::class.simpleName}"
@@ -157,7 +157,7 @@ public sealed interface KarboneError {
 /** Thrown by the blocking facade only. Kotlin callers get [KarboneError] through `Raise`. */
 public class KarboneException(
   /** The [KarboneError] value that caused this exception. */
-  public val error: KarboneError
+  public val error: KarboneError,
 ) :
   RuntimeException(
     error.describe(),

@@ -163,7 +163,7 @@ internal class DefaultRenders(private val calls: Calls, private val templates: T
         calls.url("/render/template", mapOf("download" to "true")),
         options.headers,
         HttpBody.Json(body),
-      )
+      ),
     )
 
   // ---- internals -------------------------------------------------------------------------------
@@ -215,7 +215,7 @@ internal class DefaultRenders(private val calls: Calls, private val templates: T
         calls.url("/render/${id.value}", mapOf("download" to download.toString())),
         options.headers,
         HttpBody.Json(body),
-      )
+      ),
     )
 
   private fun document(response: HttpResponseSpec): RenderedDocument =

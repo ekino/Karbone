@@ -142,7 +142,7 @@ internal object Responses {
         root?.errorMessage() ?: "Expected a file, got JSON (success=$success)",
         response.bodyAsText().take(MAX_BODY_EXCERPT),
         root?.errorCode(),
-      )
+      ),
     )
   }
 
