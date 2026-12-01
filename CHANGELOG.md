@@ -2,6 +2,11 @@
 
 All notable changes to Karbone are documented here. Detailed notes for each release live in `release-notes/`.
 
+## 0.2.1 — 2026-12-01
+
+- arrow-core 2.3.0.1, Kotlin 2.4.21; build tooling updates (Gradle 9.8.2, Spotless, Kotest, MockK). No API change.
+- API reference header shows the release version; README badges and documentation links.
+
 ## 0.2.0 — 2026-09-17
 
 First public release on GitHub and Maven Central. Versions 0.1.x were internal review builds published to ekino's GitLab registry only.
