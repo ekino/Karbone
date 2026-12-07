@@ -23,7 +23,7 @@ testcontainers = "2.0.5"
 kotest = "6.2.7"
 
 # Logging
-kotlin-logging = "8.0.4"
+kotlin-logging = "8.0.7"
 
 [libraries]
 # Kotlin
