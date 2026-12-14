@@ -8,7 +8,7 @@ kotlinx-serialization = "1.11.0"
 kotlinx-coroutines = "1.10.2"
 
 # Documentation
-dokka = "2.2.0"
+dokka = "2.3.1"
 
 # Code Quality
 spotless = "8.12.0"
