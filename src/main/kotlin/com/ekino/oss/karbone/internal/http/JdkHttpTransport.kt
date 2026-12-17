@@ -15,8 +15,9 @@ import java.net.http.HttpResponse
 import java.net.http.HttpTimeoutException
 import java.util.UUID
 import kotlin.time.toJavaDuration
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.future.await
+import kotlinx.coroutines.runInterruptible
 
 /**
  * [HttpTransport] backed by `java.net.http.HttpClient`. Applies auth, version header, timeouts and
@@ -54,12 +55,22 @@ internal class JdkHttpTransport(private val config: KarboneConfig, client: HttpC
     }
   }
 
+  /**
+   * Uses the blocking `HttpClient.send` on [Dispatchers.IO] rather than `sendAsync(...).await()`:
+   * the JDK completes every `sendAsync` future through `ForkJoinPool.commonPool`, so a caller that
+   * blocks common pool workers on Karbone (the blocking facade's `runBlocking` does) could never
+   * get its response once all workers wait, and would stall every other JDK HTTP client of the JVM
+   * with it. `send` does not hop through the common pool; [runInterruptible] keeps cancellation
+   * working.
+   */
   private suspend fun send(spec: HttpRequestSpec): HttpResponseSpec {
     val request = toJdkRequest(spec)
     logger.debug { "${spec.method} ${spec.url}" }
     val response =
       try {
-        client.sendAsync(request, HttpResponse.BodyHandlers.ofByteArray()).await()
+        runInterruptible(Dispatchers.IO) {
+          client.send(request, HttpResponse.BodyHandlers.ofByteArray())
+        }
       } catch (e: HttpTimeoutException) {
         throw IOException("Request timed out after ${config.requestTimeout}", e)
       }
