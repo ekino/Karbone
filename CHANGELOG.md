@@ -2,11 +2,13 @@
 
 All notable changes to Karbone are documented here. Detailed notes for each release live in `release-notes/`.
 
-## Unreleased
+## 0.3.0 — 2026-12-17
 
 - HTTP calls no longer depend on `ForkJoinPool.commonPool`: the transport uses the blocking `HttpClient.send` on `Dispatchers.IO` instead of
   `sendAsync(...).await()`. Calling the blocking facade from common pool workers could otherwise deadlock once every worker waited, and
   stall every other JDK HTTP client of the JVM with it. No API change.
+- Kotlin 2.5.0 (published POM references kotlin-stdlib 2.5.0), kotlin-logging 8.0.7; build tooling updates (Gradle 9.9.4, Dokka, Spotless,
+  detekt, MockK).
 
 ## 0.2.1 — 2026-12-01
 
