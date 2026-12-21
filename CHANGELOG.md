@@ -2,6 +2,11 @@
 
 All notable changes to Karbone are documented here. Detailed notes for each release live in `release-notes/`.
 
+## 0.3.1 — 2026-12-21
+
+- arrow-core 2.4.0 (from 2.3.0.1), inherited transitively by consumers. No API change.
+- README Kotlin 2.5.0 badge and toolchain versions.
+
 ## 0.3.0 — 2026-12-17
 
 - HTTP calls no longer depend on `ForkJoinPool.commonPool`: the transport uses the blocking `HttpClient.send` on `Dispatchers.IO` instead of
